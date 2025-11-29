@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Entrenamiento IA</title>
+
+  <link rel="icon" href="https://cdn.discordapp.com/emojis/1416607460201857168.png?v=1" type="image/png">
+  <meta property="og:title" content="Yalmil.com">
+  <meta property="og:description" content="Generador automático de palabras validas según diccionario">
+  <meta property="og:image" content="https://cdn.discordapp.com/attachments/1355008732576088204/1402309070014124102/Screenshot_20250804-221210.png">
+  <meta property="og:url" content="https://yalmil.github.io/Yalmil.com/">
+  <meta property="og:type" content="website">
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+    *{box-sizing:border-box;margin:0}
+    body{font-family:'Poppins',sans-serif;display:flex;flex-direction:column;min-height:100vh;transition:.4s;padding:20px}
+    #log{padding:15px;border-radius:10px;margin-top:20px;font-size:14px;overflow-y:auto;height:300px}
+
+    @keyframes f{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+    @media(prefers-color-scheme:dark){
+      body{background:linear-gradient(135deg,#0a0a0a,#1a001f);color:#e5ccff}
+      #log{background:rgba(40,0,60,.25);border:2px solid #c084fc;color:#e5ccff}
+    }
+    @media(prefers-color-scheme:light){
+      body{background:linear-gradient(135deg,#330a00,#662000);color:#ffd8a6}
+      #log{background:rgba(60,20,0,.2);border:2px solid #ff8c00;color:#ffd8a6}
+    }
+  </style>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import { getDatabase, ref, push, set } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyA17r5gOv6LzUH5XuZrQ0Nvv9IohJC0l2A",
+      authDomain: "yalmil.firebaseapp.com",
+      databaseURL: "https://yalmil-default-rtdb.firebaseio.com",
+      projectId: "yalmil",
+      storageBucket: "yalmil.firebasestorage.app",
+      messagingSenderId: "715753454753",
+      appId: "1:715753454753:web:da10a1a8ae3417248504e0"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    // Palabras bloqueadas (no válidas)
+    const bloqueadas = new Set();
+
+    // Simulación de validador RAE (reemplazar con API real cuando la tengas)
+    async function existeEnDiccionario(palabra) {
+      const ejemplo = ["sol", "mar", "luz", "ave", "ola", "voz"];
+      return ejemplo.includes(palabra);
+    }
+
+    function generarPalabra() {
+      const letras = "abcdefghijklmnopqrstuvwxyz";
+      const len = Math.floor(Math.random() * 6) + 2; 
+      let out = "";
+      for (let i=0; i<len; i++) out += letras[Math.floor(Math.random()*letras.length)];
+      return out;
+    }
+
+    async function ciclo() {
+      let palabras = [];
+
+      for (let i = 0; i < 10; i++) {
+        await new Promise(r => setTimeout(r, 1000)); // 1 por segundo
+        let palabra = generarPalabra();
+
+        if (bloqueadas.has(palabra)) continue;
+        palabras.push(palabra);
+
+        log("Generada: " + palabra);
+      }
+
+      for (let w of palabras) {
+        const ok = await existeEnDiccionario(w);
+
+        if (ok) {
+          log("✔ Existe: " + w + " → Guardada en DB");
+
+          const id = push(ref(db, "palabras")).key;
+          set(ref(db, "palabras/" + id), { palabra: w, timestamp: Date.now() });
+
+        } else {
+          log("✖ No existe: " + w + " → Bloqueada");
+          bloqueadas.add(w);
+        }
+      }
+    }
+
+    function log(t) {
+      const logBox = document.getElementById("log");
+      logBox.innerHTML += t + "<br>";
+      logBox.scrollTop = logBox.scrollHeight;
+    }
+
+    setInterval(ciclo, 10000); // cada 10s
+  </script>
+</head>
+
+<body>
+  <h2>Generador automático RAE</h2>
+  <p>Genera 10 palabras cada 10s, valida, guarda en DB y bloquea las inválidas.</p>
+
+  <div id="log"></div>
+</body>
+</html>
