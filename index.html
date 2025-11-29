@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Entrenamiento IA</title>
+  <title>Entrenamiento YLMIA</title>
 
   <link rel="icon" href="https://cdn.discordapp.com/emojis/1416607460201857168.png?v=1" type="image/png">
   <meta property="og:title" content="Yalmil.com">
@@ -39,7 +39,7 @@
       authDomain: "yalmil.firebaseapp.com",
       databaseURL: "https://yalmil-default-rtdb.firebaseio.com",
       projectId: "yalmil",
-      storageBucket: "yalmil.firebasestorage.app",
+      storageBucket: "yalmil-firebasestorage.app",
       messagingSenderId: "715753454753",
       appId: "1:715753454753:web:da10a1a8ae3417248504e0"
     };
@@ -47,13 +47,17 @@
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
 
-    // Palabras bloqueadas (no válidas)
+    // Palabras que jamás volverán
     const bloqueadas = new Set();
 
-    // Simulación de validador RAE (reemplazar con API real cuando la tengas)
+    // API REAL de diccionario
     async function existeEnDiccionario(palabra) {
-      const ejemplo = ["sol", "mar", "luz", "ave", "ola", "voz"];
-      return ejemplo.includes(palabra);
+      try {
+        const r = await fetch("https://api.dictionaryapi.dev/api/v2/entries/es/" + palabra);
+        return r.ok; // 200 = existe / 404 = no existe
+      } catch {
+        return false;
+      }
     }
 
     function generarPalabra() {
@@ -104,8 +108,8 @@
 </head>
 
 <body>
-  <h2>Generador automático RAE</h2>
-  <p>Genera 10 palabras cada 10s, valida, guarda en DB y bloquea las inválidas.</p>
+  <h2>YLMIA entrenamiento</h2>
+  <p>Genera 10 palabras cada 10s, las valida con API real, guarda en Firebase y bloquea las inválidas.</p>
 
   <div id="log"></div>
 </body>
