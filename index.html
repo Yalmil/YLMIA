@@ -39,7 +39,7 @@
       authDomain: "yalmil.firebaseapp.com",
       databaseURL: "https://yalmil-default-rtdb.firebaseio.com",
       projectId: "yalmil",
-      storageBucket: "yalmil-firebasestorage.app",
+      storageBucket: "yalmil.firebasestorage.app",
       messagingSenderId: "715753454753",
       appId: "1:715753454753:web:da10a1a8ae3417248504e0"
     };
@@ -50,19 +50,25 @@
     // Palabras que jamás volverán
     const bloqueadas = new Set();
 
-    // API REAL de diccionario
+    // API REAL del Wikcionario
     async function existeEnDiccionario(palabra) {
-  const url = "https://es.wiktionary.org/w/api.php?action=query&titles=" + palabra + "&format=json&origin=*";
-  const r = await fetch(url);
-  const data = await r.json();
+      try {
+        const url = "https://es.wiktionary.org/w/api.php?action=query&titles=" + palabra + "&format=json&origin=*";
+        const r = await fetch(url);
+        const data = await r.json();
 
-  const pages = data.query.pages;
-  const id = Object.keys(pages)[0];
-  return id !== "-1"; // Firebase
+        const pages = data.query.pages;
+        const id = Object.keys(pages)[0];
+        return id !== "-1"; // Existe si NO es -1
+      } catch (err) {
+        console.error("Error verificando palabra:", err);
+        return false; // si falla, tratar como inválida para no romper
+      }
+    }
 
     function generarPalabra() {
       const letras = "abcdefghijklmnopqrstuvwxyz";
-      const len = Math.floor(Math.random() * 6) + 2; 
+      const len = Math.floor(Math.random() * 6) + 2;
       let out = "";
       for (let i=0; i<len; i++) out += letras[Math.floor(Math.random()*letras.length)];
       return out;
@@ -72,7 +78,7 @@
       let palabras = [];
 
       for (let i = 0; i < 10; i++) {
-        await new Promise(r => setTimeout(r, 1000)); // 1 por segundo
+        await new Promise(r => setTimeout(r, 1000)); // 1 palabra por segundo
         let palabra = generarPalabra();
 
         if (bloqueadas.has(palabra)) continue;
