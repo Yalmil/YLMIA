@@ -52,13 +52,13 @@
 
     // API REAL de diccionario
     async function existeEnDiccionario(palabra) {
-      try {
-        const r = await fetch("https://api.dictionaryapi.dev/api/v2/entries/es/" + palabra);
-        return r.ok; // 200 = existe / 404 = no existe
-      } catch {
-        return false;
-      }
-    }
+  const url = "https://es.wiktionary.org/w/api.php?action=query&titles=" + palabra + "&format=json&origin=*";
+  const r = await fetch(url);
+  const data = await r.json();
+
+  const pages = data.query.pages;
+  const id = Object.keys(pages)[0];
+  return id !== "-1"; // Firebase
 
     function generarPalabra() {
       const letras = "abcdefghijklmnopqrstuvwxyz";
